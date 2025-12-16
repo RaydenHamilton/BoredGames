@@ -11,4 +11,5 @@ Players.PlayerAdded:Connect(playerModule.playerJoin)
 Players.PlayerRemoving:Connect(playerModule.playerLeave)
 
 --// Calls
+connectFourModule.new()
 connectFlipModule.new()

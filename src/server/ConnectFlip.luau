@@ -45,7 +45,8 @@ end
 function module:winner(winners, player)
 	if winners then
 		for index in winners do
-			self.board[winners[index][1]][winners[index][2]].BrickColor = BrickColor.Yellow()
+			self.board[winners[index][1]][self.flipTable[winners[index][1]] and (8 + 1) - winners[index][2] or winners[index][2]].BrickColor =
+				BrickColor.Yellow()
 		end
 		self.board.Turn.BrickColor = BrickColor.Yellow()
 		for i in self.eventTable do
@@ -75,6 +76,7 @@ function module:endGame()
 	end
 	module.new()
 end
+
 local function getPlayerRandomNumber(player: Player)
 	local dice = ServerStorage.Dice:Clone()
 	dice.Parent = workspace
@@ -123,18 +125,25 @@ function module:press(player, clickEvent, row, slot)
 		return
 	end
 	self.board.Turn.BrickColor = not self.color and BrickColor.Red() or BrickColor.Blue()
-
 	self.board[row][slot].BrickColor = self.color and BrickColor.Red() or BrickColor.Blue()
-	self.gameTable[row][slot] = self.color and "Red" or "Blue"
+
+	self.gameTable[row][self.flipTable[row] and (8 + 1) - slot or slot] = self.color and "Red" or "Blue"
 
 	self.color = not self.color
 
 	self.pause = true
-	for angele = 1, 18 * getPlayerRandomNumber(player) do
+	local flipCount = getPlayerRandomNumber(player)
+	for angele = 1, 18 * flipCount do
 		task.wait()
 		clickEvent.Parent.Parent:PivotTo(clickEvent.Parent.Parent:GetPivot() * CFrame.Angles(math.rad(10), 0, 0))
 	end
-
+	if flipCount % 2 == 1 then
+		self.flipTable[row] = not self.flipTable[row]
+		for i = 1, math.floor(#self.gameTable[row] / 2) do
+			local j = #self.gameTable[row] - i + 1
+			self.gameTable[row][i], self.gameTable[row][j] = self.gameTable[row][j], self.gameTable[row][i]
+		end
+	end
 	clickEvent:Destroy()
 	self.pause = false
 	local winners = CheckTable(self.gameTable)
@@ -166,6 +175,7 @@ function module.new()
 		color = true,
 		highlight = Instance.new("Highlight"),
 		eventTable = {},
+		flipTable = { false, false, false, false, false, false, false, false },
 	}, module)
 	--move the game to work space
 	module.__index = module
